@@ -14,7 +14,7 @@ const messages = {
       made: "Made for your goals", thoughtful: "Thoughtful by design", workspace: "Project workspace",
       morning: "YOUR NEXT BIG IDEA", next: "starts here.", view: "A clear view of what matters.",
       activity: "Project activity", week: "This week", progress: "Build progress", moving: "Moving forward",
-      development: "Development", built: "Built to move forward", grow: "Designed to grow with you", caption: "SOFTWARE THAT WORKS FOR YOU", dashboardAlt: "Illustration of a software project dashboard",
+      development: "Development", built: "Built to move forward", grow: "Designed to grow with you", caption: "SOFTWARE THAT WORKS FOR YOU",
     },
     services: {
       eyebrow: "WHAT WE DO", title: "Technology solutions, made for your next step.",
@@ -149,7 +149,7 @@ const messages = {
       made: "Conçu selon vos objectifs", thoughtful: "Pensé avec soin", workspace: "Espace projet",
       morning: "VOTRE PROCHAINE GRANDE IDÉE", next: "commence ici.", view: "Une vue claire de l’essentiel.",
       activity: "Activité du projet", week: "Cette semaine", progress: "Avancement", moving: "En bonne voie",
-      development: "Développement", built: "Fait pour avancer", grow: "Conçu pour évoluer avec vous", caption: "UN LOGICIEL À VOTRE SERVICE", dashboardAlt: "Illustration d’un tableau de bord de projet logiciel",
+      development: "Développement", built: "Fait pour avancer", grow: "Conçu pour évoluer avec vous", caption: "UN LOGICIEL À VOTRE SERVICE",
     },
     services: {
       eyebrow: "NOS SERVICES", title: "Des solutions technologiques pour votre prochaine étape.",
@@ -284,7 +284,7 @@ const messages = {
       made: "Bikurikiza intego zawe", thoughtful: "Byatekerejweho neza", workspace: "Ahakorerwa umushinga",
       morning: "IGITEKEREZO GIKURIKIRA", next: "gitangirira hano.", view: "Reba ibifite akamaro neza.",
       activity: "Ibikorwa by’umushinga", week: "Iki cyumweru", progress: "Aho kubaka bigeze", moving: "Biratera imbere",
-      development: "Iterambere", built: "Byubakiwe gutera imbere", grow: "Byaguka hamwe nawe", caption: "POROGARAMU IGUFASHA", dashboardAlt: "Igishushanyo cy’imbonerahamwe y’umushinga wa porogaramu",
+      development: "Iterambere", built: "Byubakiwe gutera imbere", grow: "Byaguka hamwe nawe", caption: "POROGARAMU IGUFASHA",
     },
     services: {
       eyebrow: "IBYO DUKORA", title: "Ibisubizo by’ikoranabuhanga bigufasha gutera intambwe ikurikira.",

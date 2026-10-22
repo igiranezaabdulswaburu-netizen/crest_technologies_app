@@ -2,6 +2,10 @@
 
 A responsive, single-page company website built with React, Vite, and Lucide icons. It includes Rwanda-focused messaging, service cards, flexible sample engagements, illustrative project concepts, an FAQ, a project inquiry form, and English, French, and Kinyarwanda language options.
 
+## Home page video
+
+The hero background uses a locally hosted, muted looping video focused on a programmer typing at a keyboard. The MP4 and poster image are stored in `public/` so the page does not depend on a third-party video host at runtime. The clip is Mixkit’s [“Hands of a programmer working on his computer”](https://mixkit.co/free-stock-video/hands-of-a-programmer-working-on-his-computer-41640/), provided under the [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree).
+
 ## Run in VS Code on Windows
 
 1. Open the `crest-app` folder in VS Code.
