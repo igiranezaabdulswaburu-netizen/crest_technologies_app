@@ -13,16 +13,19 @@ const links = [
   ["contact", "#contact"],
 ];
 
-export function SiteHeader({ BrandMark }) {
+export function SiteHeader({ BrandMark, authPage = false }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { locale, setLocale, t } = useLocale();
+  const navigationLinks = authPage
+    ? [["home", "/#home"], ["contact", "/#contact"]]
+    : links;
 
   const closeMenu = () => setMenuOpen(false);
 
   return (
     <header className="site-header">
       <div className="header-inner">
-        <BrandMark />
+        <BrandMark homeHref={authPage ? "/#home" : "#home"} />
         <button
           className="menu-toggle"
           type="button"
@@ -38,9 +41,16 @@ export function SiteHeader({ BrandMark }) {
           id="primary-navigation"
           aria-label={t("nav.mainNavigation")}
         >
-          {links.map(([key, href]) => (
+          {navigationLinks.map(([key, href]) => (
             <a href={href} key={href} onClick={closeMenu}>{t(`nav.${key}`)}</a>
           ))}
+          {authPage ? (
+            <a href={window.location.pathname === "/sign-up" ? "/sign-in" : "/sign-up"} onClick={closeMenu}>
+              {window.location.pathname === "/sign-up" ? t("nav.signIn") : t("nav.signUp")}
+            </a>
+          ) : (
+            <a className="auth-nav-link auth-nav-signup" href="/sign-up">{t("nav.signUp")}</a>
+          )}
           <label className="language-select">
             <Globe2 size={15} aria-hidden="true" />
             <span className="visually-hidden">{t("language")}</span>
@@ -54,7 +64,7 @@ export function SiteHeader({ BrandMark }) {
               <option value="rw">RW</option>
             </select>
           </label>
-          <a className="button button-primary nav-cta" href="#contact" onClick={closeMenu}>
+          <a className="button button-primary nav-cta" href={authPage ? "/#contact" : "#contact"} onClick={closeMenu}>
             {t("nav.quote")} <ArrowUpRight size={15} />
           </a>
         </nav>

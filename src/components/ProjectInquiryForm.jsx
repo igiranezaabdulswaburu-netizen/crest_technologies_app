@@ -1,38 +1,74 @@
-import { useState } from "react";
-import { ArrowRight, Check, CircleHelp, Mail, MessageCircle, MessageSquareText, Send } from "lucide-react";
+import { useEffect, useState } from "react";
+import { onAuthStateChanged } from "@firebase/auth";
+import { ArrowRight, Check, CheckCircle2, CircleHelp, Mail, MessageCircle, MessageSquareText, Send } from "lucide-react";
 import { company } from "../data/company";
+import { firebaseAuth, isFirebaseConfigured } from "../lib/firebase";
 import { useLocale } from "../useLocale";
 
 export function ProjectInquiryForm({ services, selectedService, onServiceChange, whatsappUrl }) {
   const [feedback, setFeedback] = useState("");
   const [feedbackType, setFeedbackType] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [user, setUser] = useState(null);
+  const [isAuthReady, setIsAuthReady] = useState(!firebaseAuth);
   const { t } = useLocale();
+
+  useEffect(() => {
+    if (!firebaseAuth) return undefined;
+    return onAuthStateChanged(firebaseAuth, (currentUser) => {
+      setUser(currentUser);
+      setIsAuthReady(true);
+    }, () => {
+      setUser(null);
+      setIsAuthReady(true);
+    });
+  }, []);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
 
-    if (isSubmitting || !form.reportValidity()) return;
+    if (isSubmitting || !user || !form.reportValidity()) return;
 
     setIsSubmitting(true);
     setFeedback("");
 
     try {
       const formData = new FormData(form);
+      const inquiry = Object.fromEntries(formData.entries());
+      inquiry.consent = formData.has("consent");
+      const idToken = await user.getIdToken();
+
+      const storedResponse = await fetch("/api/inquiries", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${idToken}`,
+        },
+        body: JSON.stringify(inquiry),
+      });
+
+      if (!storedResponse.ok) {
+        const result = await storedResponse.json().catch(() => null);
+        setFeedbackType("error");
+        setFeedback(result?.error || t("contact.submitError"));
+        return;
+      }
+
       formData.set("_replyto", String(formData.get("email") ?? ""));
       formData.set("_subject", "New Crest Technologies project inquiry");
 
-      const response = await fetch(company.formspreeEndpoint, {
-        method: "POST",
-        headers: { Accept: "application/json" },
-        body: formData,
-      });
-
-      if (!response.ok) {
-        setFeedbackType("error");
-        setFeedback(`${t("contact.submitError")} (HTTP ${response.status})`);
-        return;
+      try {
+        const notificationResponse = await fetch(company.formspreeEndpoint, {
+          method: "POST",
+          headers: { Accept: "application/json" },
+          body: formData,
+        });
+        if (!notificationResponse.ok) {
+          console.error("Inquiry email notification failed:", notificationResponse.status);
+        }
+      } catch (notificationError) {
+        console.error("Inquiry email notification failed:", notificationError);
       }
 
       form.reset();
@@ -72,9 +108,45 @@ export function ProjectInquiryForm({ services, selectedService, onServiceChange,
             )}
             {!whatsappUrl && <p>{t("contact.whatsappHint")}</p>}
           </div>
+          <div className="contact-map">
+            <div className="contact-map-heading">
+              <strong>{t("contact.mapTitle")}</strong>
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=-2.140889%2C30.084556"
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t("contact.mapOpen")} <ArrowRight size={13} />
+              </a>
+            </div>
+            <iframe
+              title={t("contact.mapTitle")}
+              src="https://maps.google.com/maps?q=-2.140889%2C30.084556&z=15&output=embed"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+            />
+          </div>
           <div className="contact-privacy"><CircleHelp size={16} /> {t("contact.privacy")}</div>
         </div>
 
+        {!isFirebaseConfigured ? (
+          <div className="inquiry-auth-gate" role="alert">
+            <h3>{t("contact.authSetupTitle")}</h3>
+            <p>{t("contact.authSetup")}</p>
+          </div>
+        ) : !isAuthReady ? (
+          <div className="inquiry-auth-gate" role="status">{t("contact.authLoading")}</div>
+        ) : !user ? (
+          <div className="inquiry-auth-gate">
+            <h3>{t("contact.authRequiredTitle")}</h3>
+            <p>{t("contact.authRequired")}</p>
+            <div className="inquiry-auth-actions">
+              <a className="button button-primary" href="/sign-up">{t("contact.register")}</a>
+              <a className="button button-outline" href="/sign-in">{t("contact.signIn")}</a>
+            </div>
+          </div>
+        ) : (
         <form className="inquiry-form" onSubmit={handleSubmit} aria-busy={isSubmitting}>
           <div className="form-heading">
             <div><span className="form-step">{t("contact.formLabel")}</span><h3>{t("contact.formTitle")}</h3></div>
@@ -83,18 +155,19 @@ export function ProjectInquiryForm({ services, selectedService, onServiceChange,
 
           {feedback && (
             <div className={`form-feedback feedback-${feedbackType}`} role={feedbackType === "error" ? "alert" : "status"}>
-              <CircleHelp size={18} /><span>{feedback}</span>
+              {feedbackType === "success" ? <CheckCircle2 size={18} /> : <CircleHelp size={18} />}
+              <span>{feedback}</span>
             </div>
           )}
 
           <div className="form-fields">
             <div className="field">
               <label htmlFor="full-name">{t("contact.fullName")} <span>*</span></label>
-              <input id="full-name" name="fullName" type="text" autoComplete="name" placeholder={t("contact.yourName")} required />
+              <input id="full-name" name="fullName" type="text" autoComplete="name" defaultValue={user.displayName || ""} placeholder={t("contact.yourName")} required />
             </div>
             <div className="field">
               <label htmlFor="email">{t("contact.email")} <span>*</span></label>
-              <input id="email" name="email" type="email" autoComplete="email" placeholder={t("contact.emailExample")} required />
+              <input id="email" name="email" type="email" autoComplete="email" defaultValue={user.email || ""} placeholder={t("contact.emailExample")} required />
             </div>
             <div className="field">
               <label htmlFor="phone">{t("contact.phone")} <small>{t("contact.optional")}</small></label>
@@ -170,6 +243,7 @@ export function ProjectInquiryForm({ services, selectedService, onServiceChange,
           </button>
           <p className="form-disclaimer">{t("contact.disclaimer")}</p>
         </form>
+        )}
       </div>
     </section>
   );

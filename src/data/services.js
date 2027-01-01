@@ -1,4 +1,5 @@
 import {
+  BrainCircuit,
   CloudCog,
   Code2,
   MonitorSmartphone,
@@ -9,6 +10,12 @@ import {
 } from "lucide-react";
 
 export const services = [
+  {
+    id: "machine-learning",
+    title: "Machine Learning Services",
+    description: "We build intelligent systems that analyze data, automate decisions, and uncover insights using practical machine learning solutions.",
+    icon: BrainCircuit,
+  },
   {
     id: "custom-software",
     title: "Custom Software Development",

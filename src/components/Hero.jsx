@@ -1,10 +1,13 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowRight, Check } from "lucide-react";
 import { useLocale } from "../useLocale";
 
 export function Hero() {
   const { t } = useLocale();
   const videoRef = useRef(null);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
 
   useEffect(() => {
     const video = videoRef.current;
@@ -12,6 +15,7 @@ export function Hero() {
 
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const handleMotionPreferenceChange = (event) => {
+      setPrefersReducedMotion(event.matches);
       if (event.matches) {
         video.pause();
       } else {
@@ -26,7 +30,7 @@ export function Hero() {
 
   return (
     <section className="hero-section" id="home">
-      <video ref={videoRef} className="hero-background-video" autoPlay muted loop playsInline preload="metadata" poster="/programmer-coding-poster.jpg" aria-hidden="true" tabIndex="-1">
+      <video ref={videoRef} className="hero-background-video" autoPlay={!prefersReducedMotion} muted loop playsInline preload="metadata" poster="/programmer-coding-poster.jpg" aria-hidden="true" tabIndex="-1">
         <source src="/programmer-coding.mp4" type="video/mp4" />
       </video>
       <div className="hero-grid section-container">
@@ -49,3 +53,10 @@ export function Hero() {
     </section>
   );
 }
+
+
+
+
+
+
+
